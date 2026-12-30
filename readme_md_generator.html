@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReadmeForge — Open-Source README.md Generator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Marked.js for fast Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom Scrollbar for dark mode */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* GitHub-like Markdown Preview Styling */
+    .markdown-body { color: #e2e8f0; line-height: 1.65; font-size: 0.95rem; }
+    .markdown-body h1 { font-size: 2rem; font-weight: 700; border-bottom: 1px solid #334155; padding-bottom: 0.4rem; margin-bottom: 1rem; color: #f8fafc; }
+    .markdown-body h2 { font-size: 1.4rem; font-weight: 600; border-bottom: 1px solid #1e293b; padding-bottom: 0.3rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #f1f5f9; }
+    .markdown-body h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; color: #f1f5f9; }
+    .markdown-body p { margin-bottom: 0.9rem; color: #cbd5e1; }
+    .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .markdown-body li { margin-bottom: 0.3rem; color: #cbd5e1; }
+    .markdown-body code { font-family: 'JetBrains Mono', monospace; background: #1e293b; color: #7dd3fc; padding: 0.15rem 0.4rem; border-radius: 0.3rem; font-size: 0.875em; }
+    .markdown-body pre { background: #020617; border: 1px solid #1e293b; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; }
+    .markdown-body pre code { background: transparent; color: #e2e8f0; padding: 0; font-size: 0.85rem; }
+    .markdown-body a { color: #38bdf8; text-decoration: underline; }
+    .markdown-body blockquote { border-left: 4px solid #38bdf8; padding-left: 1rem; color: #94a3b8; margin: 1rem 0; }
+    .markdown-body img { display: inline-block; margin-right: 0.35rem; margin-bottom: 0.35rem; border-radius: 4px; }
+    .markdown-body hr { border: 0; border-top: 1px solid #334155; margin: 1.5rem 0; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">ReadmeForge</h1>
+          <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Open-source README.md generator for developers</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="copyBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition active:scale-95">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copyBtnText">Copy MD</span>
+        </button>
+        <button id="downloadBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Split-Pane Layout -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-0">
+
+    <!-- LEFT PANE: Configuration Form -->
+    <section class="border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950 p-4 sm:p-6 overflow-y-auto lg:h-[calc(100vh-4rem)] space-y-6">
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Project Details</h2>
+        <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-sky-400 transition">Reset defaults</button>
+      </div>
+
+      <!-- Basic Info -->
+      <div class="space-y-4">
+        <div>
+          <label for="projectName" class="block text-sm font-medium text-slate-200 mb-1">Project Name</label>
+          <input id="projectName" type="text" placeholder="e.g., ReadmeForge" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label for="tagline" class="block text-sm font-medium text-slate-200 mb-1">Tagline / Short Description</label>
+          <textarea id="tagline" rows="2" placeholder="A fast, zero-setup README.md generator for open-source projects." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="githubUser" class="block text-sm font-medium text-slate-200 mb-1">GitHub Username</label>
+            <input id="githubUser" type="text" placeholder="your-username" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="githubRepo" class="block text-sm font-medium text-slate-200 mb-1">Repository Name</label>
+            <input id="githubRepo" type="text" placeholder="readme-forge" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="license" class="block text-sm font-medium text-slate-200 mb-1">License</label>
+          <select id="license" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="MIT">MIT License</option>
+            <option value="Apache-2.0">Apache 2.0 License</option>
+            <option value="GPL-3.0">GNU GPL v3</option>
+            <option value="ISC">ISC License</option>
+            <option value="None">No License Badge</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Badges Toggles -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+        <h3 class="text-sm font-semibold text-slate-200">Badges</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+            <input id="badgeLicense" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+            License
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+            <input id="badgeStars" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+            Stars
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+            <input id="badgeIssues" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+            Issues
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 select-none">
+            <input id="badgePRs" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+            PRs Welcome
+          </label>
+        </div>
+      </div>
+
+      <!-- Features List -->
+      <div>
+        <label for="features" class="block text-sm font-medium text-slate-200 mb-1">
+          Features <span class="text-xs text-slate-500 font-normal">(one per line)</span>
+        </label>
+        <textarea id="features" rows="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y font-mono"></textarea>
+      </div>
+
+      <!-- Installation & Usage -->
+      <div class="space-y-4">
+        <div>
+          <label for="installCmd" class="block text-sm font-medium text-slate-200 mb-1">Installation Command</label>
+          <textarea id="installCmd" rows="2" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-sky-300 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+        </div>
+
+        <div>
+          <label for="usageCode" class="block text-sm font-medium text-slate-200 mb-1">Usage Snippet</label>
+          <textarea id="usageCode" rows="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-sky-300 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Contributing Toggle -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-200">Contributing Guidelines</h3>
+          <p class="text-xs text-slate-400">Include a standard fork & PR section</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input id="includeContributing" type="checkbox" checked class="sr-only peer" />
+          <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+        </label>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Preview & Raw Markdown -->
+    <section class="bg-slate-900/40 flex flex-col lg:h-[calc(100vh-4rem)] min-h-[500px]">
+      <!-- Tab Bar -->
+      <div class="flex items-center justify-between border-b border-slate-800 px-4 sm:px-6 bg-slate-900/70">
+        <div class="flex items-center gap-1">
+          <button id="tabPreview" type="button" class="px-4 py-3 text-sm font-medium border-b-2 border-sky-500 text-sky-400 transition">
+            Preview
+          </button>
+          <button id="tabRaw" type="button" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+            Raw Markdown
+          </button>
+        </div>
+        <span id="charCount" class="text-xs font-mono text-slate-500">0 chars</span>
+      </div>
+
+      <!-- Preview Pane -->
+      <div id="previewPane" class="flex-1 overflow-y-auto p-6 sm:p-8">
+        <article id="markdownPreview" class="markdown-body max-w-none"></article>
+      </div>
+
+      <!-- Raw Markdown Pane -->
+      <div id="rawPane" class="flex-1 hidden overflow-y-auto p-4 sm:p-6">
+        <textarea id="rawMarkdown" readonly class="w-full h-full min-h-[420px] bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-sm text-slate-200 focus:outline-none resize-none leading-relaxed"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-lg shadow-xl text-sm font-medium flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // Default sample data so the tool looks great immediately on load
+    const DEFAULTS = {
+      projectName: 'ReadmeForge',
+      tagline: 'A clean, zero-install README.md generator that helps developers create professional GitHub documentation in seconds.',
+      githubUser: 'your-username',
+      githubRepo: 'readme-forge',
+      license: 'MIT',
+      badgeLicense: true,
+      badgeStars: true,
+      badgeIssues: true,
+      badgePRs: true,
+      features: [
+        'Live split-pane Markdown preview',
+        'Toggleable GitHub badges (Stars, Issues, License, PRs)',
+        'One-click copy to clipboard and README.md download',
+        'Runs 100% in the browser — no build step required'
+      ].join('\n'),
+      installCmd: 'git clone https://github.com/your-username/readme-forge.git\ncd readme-forge\n# Open index.html in your browser',
+      usageCode: '1. Enter your project details in the left panel.\n2. Toggle the badges you want to show.\n3. Click "Copy MD" or "Download" to save your README.md.',
+      includeContributing: true
+    };
+
+    // Element references
+    const els = {
+      projectName: document.getElementById('projectName'),
+      tagline: document.getElementById('tagline'),
+      githubUser: document.getElementById('githubUser'),
+      githubRepo: document.getElementById('githubRepo'),
+      license: document.getElementById('license'),
+      badgeLicense: document.getElementById('badgeLicense'),
+      badgeStars: document.getElementById('badgeStars'),
+      badgeIssues: document.getElementById('badgeIssues'),
+      badgePRs: document.getElementById('badgePRs'),
+      features: document.getElementById('features'),
+      installCmd: document.getElementById('installCmd'),
+      usageCode: document.getElementById('usageCode'),
+      includeContributing: document.getElementById('includeContributing'),
+      markdownPreview: document.getElementById('markdownPreview'),
+      rawMarkdown: document.getElementById('rawMarkdown'),
+      charCount: document.getElementById('charCount'),
+      tabPreview: document.getElementById('tabPreview'),
+      tabRaw: document.getElementById('tabRaw'),
+      previewPane: document.getElementById('previewPane'),
+      rawPane: document.getElementById('rawPane'),
+      copyBtn: document.getElementById('copyBtn'),
+      copyBtnText: document.getElementById('copyBtnText'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      toast: document.getElementById('toast'),
+      toastMessage: document.getElementById('toastMessage')
+    };
+
+    let currentMarkdown = '';
+    let toastTimer = null;
+
+    // Show a small non-blocking toast message
+    function showToast(message) {
+      els.toastMessage.textContent = message;
+      els.toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Build Markdown string from form values
+    function generateMarkdown() {
+      const name = els.projectName.value.trim() || 'My Awesome Project';
+      const tagline = els.tagline.value.trim();
+      const user = els.githubUser.value.trim() || 'username';
+      const repo = els.githubRepo.value.trim() || 'repository';
+      const license = els.license.value;
+
+      const lines = [];
+      lines.push(`# ${name}`);
+      lines.push('');
+
+      // Badges row
+      const badges = [];
+      if (els.badgeLicense.checked && license !== 'None') {
+        const badgeColor = license === 'MIT' ? 'yellow' : 'blue';
+        badges.push(`![License: ${license}](https://img.shields.io/badge/License-${encodeURIComponent(license)}-${badgeColor}.svg)`);
+      }
+      if (els.badgeStars.checked) {
+        badges.push(`![GitHub stars](https://img.shields.io/github/stars/${encodeURIComponent(user)}/${encodeURIComponent(repo)}?style=social)`);
+      }
+      if (els.badgeIssues.checked) {
+        badges.push(`![GitHub issues](https://img.shields.io/github/issues/${encodeURIComponent(user)}/${encodeURIComponent(repo)})`);
+      }
+      if (els.badgePRs.checked) {
+        badges.push(`![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)`);
+      }
+      if (badges.length > 0) {
+        lines.push(badges.join(' '));
+        lines.push('');
+      }
+
+      if (tagline) {
+        lines.push(tagline);
+        lines.push('');
+      }
+
+      // Features section
+      const featureLines = els.features.value
+        .split('\n')
+        .map(f => f.trim())
+        .filter(Boolean);
+      if (featureLines.length > 0) {
+        lines.push('## Features');
+        lines.push('');
+        featureLines.forEach(item => {
+          lines.push(`- ${item}`);
+        });
+        lines.push('');
+      }
+
+      // Installation section
+      const install = els.installCmd.value.trim();
+      if (install) {
+        lines.push('## Installation');
+        lines.push('');
+        lines.push('```bash');
+        lines.push(install);
+        lines.push('```');
+        lines.push('');
+      }
+
+      // Usage section
+      const usage = els.usageCode.value.trim();
+      if (usage) {
+        lines.push('## Usage');
+        lines.push('');
+        lines.push('```text');
+        lines.push(usage);
+        lines.push('```');
+        lines.push('');
+      }
+
+      // Contributing section
+      if (els.includeContributing.checked) {
+        lines.push('## Contributing');
+        lines.push('');
+        lines.push('Contributions are always welcome! Here is how you can help:');
+        lines.push('');
+        lines.push('1. Fork this repository');
+        lines.push('2. Create a new branch (`git checkout -b feature/your-feature`)');
+        lines.push('3. Commit your changes (`git commit -m "Add your feature"`)');
+        lines.push('4. Push to the branch (`git push origin feature/your-feature`)');
+        lines.push('5. Open a Pull Request');
+        lines.push('');
+      }
+
+      // License section
+      if (license !== 'None') {
+        lines.push('## License');
+        lines.push('');
+        lines.push(`This project is licensed under the **${license}** License.`);
+      }
+
+      return lines.join('\n');
+    }
+
+    // Update both Preview and Raw panes
+    function render() {
+      currentMarkdown = generateMarkdown();
+      els.rawMarkdown.value = currentMarkdown;
+      els.charCount.textContent = `${currentMarkdown.length} chars`;
+      try {
+        els.markdownPreview.innerHTML = marked.parse(currentMarkdown);
+      } catch (err) {
+        els.markdownPreview.textContent = currentMarkdown;
+      }
+    }
+
+    // Populate form with default values
+    function loadDefaults() {
+      els.projectName.value = DEFAULTS.projectName;
+      els.tagline.value = DEFAULTS.tagline;
+      els.githubUser.value = DEFAULTS.githubUser;
+      els.githubRepo.value = DEFAULTS.githubRepo;
+      els.license.value = DEFAULTS.license;
+      els.badgeLicense.checked = DEFAULTS.badgeLicense;
+      els.badgeStars.checked = DEFAULTS.badgeStars;
+      els.badgeIssues.checked = DEFAULTS.badgeIssues;
+      els.badgePRs.checked = DEFAULTS.badgePRs;
+      els.features.value = DEFAULTS.features;
+      els.installCmd.value = DEFAULTS.installCmd;
+      els.usageCode.value = DEFAULTS.usageCode;
+      els.includeContributing.checked = DEFAULTS.includeContributing;
+      render();
+    }
+
+    // Tab switching
+    els.tabPreview.addEventListener('click', () => {
+      els.previewPane.classList.remove('hidden');
+      els.rawPane.classList.add('hidden');
+      els.tabPreview.classList.add('border-sky-500', 'text-sky-400');
+      els.tabPreview.classList.remove('border-transparent', 'text-slate-400');
+      els.tabRaw.classList.remove('border-sky-500', 'text-sky-400');
+      els.tabRaw.classList.add('border-transparent', 'text-slate-400');
+    });
+
+    els.tabRaw.addEventListener('click', () => {
+      els.rawPane.classList.remove('hidden');
+      els.previewPane.classList.add('hidden');
+      els.tabRaw.classList.add('border-sky-500', 'text-sky-400');
+      els.tabRaw.classList.remove('border-transparent', 'text-slate-400');
+      els.tabPreview.classList.remove('border-sky-500', 'text-sky-400');
+      els.tabPreview.classList.add('border-transparent', 'text-slate-400');
+    });
+
+    // Copy Markdown using fallback-safe execCommand
+    els.copyBtn.addEventListener('click', () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = currentMarkdown;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        els.copyBtnText.textContent = 'Copied!';
+        showToast('Markdown copied to clipboard!');
+        setTimeout(() => { els.copyBtnText.textContent = 'Copy MD'; }, 1500);
+      } catch (err) {
+        showToast('Could not copy automatically. Switch to Raw tab.');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // Download README.md file
+    els.downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([currentMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'README.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('README.md downloaded!');
+    });
+
+    // Reset button
+    els.resetBtn.addEventListener('click', () => {
+      loadDefaults();
+      showToast('Reset to default template.');
+    });
+
+    // Listen to all inputs for real-time updates
+    const inputIds = [
+      'projectName', 'tagline', 'githubUser', 'githubRepo', 'license',
+      'badgeLicense', 'badgeStars', 'badgeIssues', 'badgePRs',
+      'features', 'installCmd', 'usageCode', 'includeContributing'
+    ];
+    inputIds.forEach(id => {
+      els[id].addEventListener('input', render);
+      els[id].addEventListener('change', render);
+    });
+
+    // Initialize app on load
+    loadDefaults();
+  </script>
+</body>
+</html>
